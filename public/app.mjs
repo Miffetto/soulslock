@@ -1,3 +1,5 @@
+import './site.mjs';
+import { languageEvents, t } from './i18n.mjs';
 import { getHeroes } from './data.mjs';
 import { comparisonText, heroRows, visibleHeroes } from './view.mjs';
 
@@ -48,14 +50,14 @@ function renderRows() {
   retry.hidden = phase !== 'error';
   notice.hidden = visible.length > 0;
   if (phase === 'loading') {
-    status.textContent = 'Загружаем данные…';
-    noticeText.textContent = 'Запрашиваем статистику матчей.';
+    status.textContent = t('loading');
+    noticeText.textContent = t('loadingMatches');
   } else if (phase === 'error') {
-    status.textContent = 'Данные недоступны';
-    noticeText.textContent = 'Не удалось получить статистику Deadlock. Попробуйте ещё раз.';
+    status.textContent = t('statsUnavailable');
+    noticeText.textContent = t('statsError');
   } else {
-    status.textContent = `Показано героев: ${visible.length} из ${heroes.length}`;
-    noticeText.textContent = heroes.length ? 'По этому запросу герои не найдены.' : 'В этом периоде и ранге нет данных.';
+    status.textContent = t('heroCount', visible.length, heroes.length);
+    noticeText.textContent = heroes.length ? t('noHeroMatches') : t('emptyFilter');
   }
 }
 
@@ -63,7 +65,7 @@ function populateComparison() {
   const sorted = visibleHeroes(heroes, '', 'name', true);
   for (const select of [first, second]) {
     const selected = select.value;
-    select.replaceChildren(new Option('Выбрать героя', ''), ...sorted.map(hero => new Option(hero.name, String(hero.id))));
+    select.replaceChildren(new Option(t('selectHero'), ''), ...sorted.map(hero => new Option(hero.name, String(hero.id))));
     select.value = sorted.some(hero => String(hero.id) === selected) ? selected : '';
     select.disabled = sorted.length < 2;
   }
@@ -113,4 +115,12 @@ second.addEventListener('change', renderComparison);
 period.addEventListener('change', refresh);
 rank.addEventListener('change', refresh);
 retry.addEventListener('click', refresh);
+languageEvents.addEventListener('change', () => {
+  for (const select of [first, second]) {
+    const placeholder = select.options.item(0);
+    if (placeholder) placeholder.textContent = t('selectHero');
+  }
+  renderComparison();
+  renderRows();
+});
 void refresh();

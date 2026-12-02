@@ -61,7 +61,7 @@ async function verifyAssertion(params, returnTo) {
   const match = /^https?:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(claimed);
   const account = match && accountFromSteam64(match[1]);
   const nonce = fields.get('openid.response_nonce') ?? '';
-  const nonceDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/.exec(nonce);
+  const nonceDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z/.exec(nonce);
   const timestamp = Date.parse(nonceDate?.[0] ?? '');
   const signedFields = new Set((fields.get('openid.signed') ?? '').split(','));
   if (!account || !Number.isFinite(timestamp) || Math.abs(Date.now() - timestamp) > flowLifetime * 1000 ||
@@ -71,7 +71,10 @@ async function verifyAssertion(params, returnTo) {
       !requiredSignature.every(field => signedFields.has(field))) return null;
   fields.set('openid.mode', 'check_authentication');
   const result = await fetch(endpoint, { method: 'POST', body: fields, redirect: 'error', signal: AbortSignal.timeout(8000) });
-  if (!result.ok || !(await result.text()).split(/\r?\n/).includes('is_valid:true')) return null;
+  if (!result.ok) throw new Error(`Steam verification HTTP ${result.status}`);
+  const verification = (await result.text()).split(/\r?\n/).find(line => line.startsWith('is_valid:'))?.trim();
+  if (verification === 'is_valid:false') return null;
+  if (verification !== 'is_valid:true') throw new Error('Steam verification reply was unreadable');
   return account;
 }
 
@@ -107,7 +110,7 @@ export async function steamRoute(request, env) {
       return json({ account: null }, 503);
     }
   }
-  if (!['/api/session', '/auth/steam', '/auth/steam/callback', '/auth/logout'].includes(url.pathname)) return null;
+  if (!['/api/session', '/auth/steam', '/auth/steam/continue', '/auth/steam/callback', '/auth/logout'].includes(url.pathname)) return null;
   const expectedMethod = url.pathname === '/auth/logout' ? 'POST' : 'GET';
   if (request.method !== expectedMethod) return new Response(null, { status: 405, headers: { Allow: expectedMethod } });
   const origin = env.APP_ORIGIN;
@@ -130,6 +133,17 @@ export async function steamRoute(request, env) {
   const callback = new URL('/auth/steam/callback', origin);
   if (url.pathname === '/auth/steam') {
     const state = hex(crypto.getRandomValues(new Uint8Array(32)));
+    return redirect(`${origin}/auth/steam/continue`, [cookie(flowName, await seal(key, 'flow', state, flowLifetime), flowLifetime, secure)]);
+  }
+  const expiredFlow = cookie(flowName, '', 0, secure);
+  /** @param {'expired'|'failed'|'unavailable'} reason */
+  const failed = reason => redirect(`${origin}/?steam=${reason}`, [expiredFlow]);
+  const state = await unseal(key, 'flow', readCookie(request, flowName));
+  if (!state) {
+    console.warn(url.pathname === '/auth/steam/continue' ? 'Steam flow cookie missing before provider redirect' : 'Steam flow cookie missing at callback');
+    return failed('expired');
+  }
+  if (url.pathname === '/auth/steam/continue') {
     callback.searchParams.set('state', state);
     const target = new URL(endpoint);
     target.search = new URLSearchParams({
@@ -140,21 +154,29 @@ export async function steamRoute(request, env) {
       'openid.claimed_id': `${namespace}/identifier_select`,
       'openid.identity': `${namespace}/identifier_select`,
     }).toString();
-    return redirect(target.href, [cookie(flowName, await seal(key, 'flow', state, flowLifetime), flowLifetime, secure)]);
+    return redirect(target.href);
   }
-  const expiredFlow = cookie(flowName, '', 0, secure);
-  const failed = () => redirect(`${origin}/?steam=failed`, [expiredFlow]);
-  const state = await unseal(key, 'flow', readCookie(request, flowName));
-  if (!state || url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== state || url.search.length > 12000) return failed();
+  if (url.searchParams.getAll('state').length !== 1 || url.searchParams.get('state') !== state || url.search.length > 12000) {
+    console.warn('Steam callback state did not match');
+    return failed('failed');
+  }
+  if (url.searchParams.get('openid.mode') === 'cancel') return failed('failed');
   callback.searchParams.set('state', state);
   try {
     const account = await verifyAssertion(url.searchParams, callback.href);
-    if (!account) return failed();
+    if (!account) {
+      console.warn('Steam assertion checks did not pass');
+      return failed('failed');
+    }
     return redirect(`${origin}/?player=${account}`, [
       expiredFlow,
       cookie(sessionName, await seal(key, 'session', account, sessionLifetime), sessionLifetime, secure),
     ]);
-  } catch {
-    return failed();
+  } catch (error) {
+    const message = error instanceof Error && /^Steam verification (HTTP \d{3}|reply was unreadable)$/.test(error.message)
+      ? error.message
+      : 'Steam verification network request failed';
+    console.error(message);
+    return failed('unavailable');
   }
 }

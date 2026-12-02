@@ -41,5 +41,5 @@ test('sorts numerically, searches by name and formats the comparison', () => {
   const heroes = buildHeroes(catalog, analytics);
   assert.equal(visibleHeroes(heroes, '', 'winRate', false)[0].name, 'Wraith');
   assert.equal(visibleHeroes(heroes, ' HAZ ', 'matches', false)[0].name, 'Haze');
-  assert.match(comparisonText(heroes[0], heroes[1]), /Wraith выше на 15,00 п. п./);
+  assert.match(comparisonText(heroes[0], heroes[1]), /Wraith has a 15\.00 percentage point lead\./);
 });

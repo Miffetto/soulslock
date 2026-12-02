@@ -1,15 +1,15 @@
-const percent = new Intl.NumberFormat('ru', { style: 'percent', maximumFractionDigits: 2, minimumFractionDigits: 2 });
-const number = new Intl.NumberFormat('ru');
-const points = new Intl.NumberFormat('ru', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
-const collator = new Intl.Collator('ru');
+import { language, t } from './i18n.mjs';
+
+const percentOptions = { maximumFractionDigits: 2, minimumFractionDigits: 2 };
 
 /** @typedef {{id: number, name: string, portrait: string, matches: number, winRate: number, pickShare: number}} Hero */
 /** @typedef {'name' | 'winRate' | 'pickShare' | 'matches'} SortKey */
 
 /** @param {Hero[]} heroes @param {string} query @param {SortKey} key @param {boolean} ascending */
 export function visibleHeroes(heroes, query, key, ascending) {
-  const search = query.trim().toLocaleLowerCase('ru');
-  return heroes.filter(hero => hero.name.toLocaleLowerCase('ru').includes(search)).sort((first, second) => {
+  const collator = new Intl.Collator(language);
+  const search = query.trim().toLocaleLowerCase(language);
+  return heroes.filter(hero => hero.name.toLocaleLowerCase(language).includes(search)).sort((first, second) => {
     const difference = key === 'name' ? collator.compare(first.name, second.name) : first[key] - second[key];
     return difference * (ascending ? 1 : -1) || collator.compare(first.name, second.name) || first.id - second.id;
   });
@@ -37,6 +37,8 @@ function heroName(hero) {
 
 /** @param {Hero[]} heroes */
 export function heroRows(heroes) {
+  const percent = new Intl.NumberFormat(language, { ...percentOptions, style: 'percent' });
+  const number = new Intl.NumberFormat(language);
   const rows = document.createDocumentFragment();
   for (const hero of heroes) {
     const row = document.createElement('tr');
@@ -54,10 +56,12 @@ export function heroRows(heroes) {
 /** @param {Hero | undefined} first @param {Hero | undefined} second */
 export function comparisonText(first, second) {
   if (!first || !second) return '';
-  if (first.id === second.id) return 'Выберите двух разных героев.';
+  if (first.id === second.id) return t('differentHeroes');
+  const percent = new Intl.NumberFormat(language, { ...percentOptions, style: 'percent' });
+  const points = new Intl.NumberFormat(language, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
   const difference = points.format(Math.abs(first.winRate - second.winRate) * 100);
   const winRates = `${first.name} — ${percent.format(first.winRate)}, ${second.name} — ${percent.format(second.winRate)}.`;
   if (Number(difference.replace(',', '.')) === 0) return winRates;
   const leader = first.winRate > second.winRate ? first : second;
-  return `${winRates} Винрейт ${leader.name} выше на ${difference} п. п.`;
+  return `${winRates} ${t('higherWinRate', leader.name, difference)}`;
 }

@@ -7,6 +7,7 @@ const local = `http://127.0.0.1:${port}`;
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
+  ['/heroes.html', ['heroes.html', 'text/html']],
   ['/styles.css', ['styles.css', 'text/css']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
   ['/data.mjs', ['data.mjs', 'text/javascript']],
@@ -14,6 +15,8 @@ const files = new Map([
   ['/players.mjs', ['players.mjs', 'text/javascript']],
   ['/player-data.mjs', ['player-data.mjs', 'text/javascript']],
   ['/player-id.mjs', ['player-id.mjs', 'text/javascript']],
+  ['/i18n.mjs', ['i18n.mjs', 'text/javascript']],
+  ['/site.mjs', ['site.mjs', 'text/javascript']],
 ]);
 const publicRoot = new URL('../public/', import.meta.url);
 const server = createServer(async (request, response) => {

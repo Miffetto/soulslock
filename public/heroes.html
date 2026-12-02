@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12171b">
+  <meta name="description" content="Compare Deadlock heroes by rank and time period.">
+  <title>Hero statistics · Soulslock</title>
+  <link rel="preconnect" href="https://api.deadlock-api.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;family=Literata:opsz,wght@7..72,600..750&amp;display=swap">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body data-page="heroes">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="./" aria-label="Soulslock home" data-label="home"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
+      <nav aria-label="Main navigation" data-label="navigation">
+        <a href="./" data-i18n="players">Players</a>
+        <a href="./heroes.html" data-i18n="heroes" aria-current="page">Heroes</a>
+        <a id="steam-login" href="./auth/steam" target="_top" data-i18n="steamLogin" hidden>Sign in with Steam</a>
+        <button type="button" id="steam-logout" data-i18n="steamLogout" hidden>Sign out</button>
+        <label class="language" for="site-language"><span class="sr-only" data-i18n="language">Language</span><select id="site-language"><option value="en">EN</option><option value="ru">RU</option></select></label>
+      </nav>
+    </div>
+  </header>
+  <main class="shell heroes-page">
+    <section id="heroes" aria-labelledby="hero-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-i18n="ranked">RANKED MATCHES</p><h1 id="hero-heading" data-i18n="heroStats">Hero statistics</h1></div>
+        <p id="status" role="status">Loading stats…</p>
+      </div>
+      <div class="dashboard">
+        <div class="controls">
+          <label class="search"><span data-i18n="heroSearch">Find a hero</span><input id="search" type="search" maxlength="80" placeholder="For example, Haze" data-placeholder="heroPlaceholder"></label>
+          <label><span data-i18n="period">Period</span><select id="period"><option value="7" data-i18n="days7">7 days</option><option value="14" data-i18n="days14">14 days</option><option value="30" data-i18n="days30">30 days</option></select></label>
+          <label><span data-i18n="averageRank">Average rank</span><select id="rank"><option value="0" data-i18n="allRanks">All ranks</option><option value="1">Initiate</option><option value="2">Seeker</option><option value="3">Acolyte</option><option value="4">Sentinel</option><option value="5">Mystic</option><option value="6">Ritualist</option><option value="7">Emissary</option><option value="8">Oracle</option><option value="9">Phantom</option><option value="10">Ascendant</option><option value="11">Eternus</option></select></label>
+        </div>
+        <section class="comparison" aria-labelledby="compare-heading">
+          <h3 id="compare-heading" data-i18n="compareHeroes">Compare heroes</h3>
+          <div class="compare-controls">
+            <label><span data-i18n="firstHero">First hero</span><select id="first" disabled><option value="" data-i18n="selectHero">Select a hero</option></select></label>
+            <label><span data-i18n="secondHero">Second hero</span><select id="second" disabled><option value="" data-i18n="selectHero">Select a hero</option></select></label>
+          </div>
+          <div id="comparison" aria-live="polite"></div>
+        </section>
+        <div id="results" class="results" aria-busy="true">
+          <div id="notice" class="notice" hidden><p id="notice-text"></p><button id="retry" type="button" hidden data-i18n="retry">Try again</button></div>
+          <div class="table-wrap">
+            <table aria-label="Hero statistics" data-label="heroStats">
+              <thead><tr>
+                <th scope="col" data-column="name"><button type="button" data-sort="name" data-i18n="hero">Hero</button></th>
+                <th scope="col" data-column="winRate" aria-sort="descending"><button type="button" data-sort="winRate" data-i18n="winRate">Win rate</button></th>
+                <th scope="col" data-column="pickShare"><button type="button" data-sort="pickShare" data-i18n="pickShare">Pick share</button></th>
+                <th scope="col" data-column="matches"><button type="button" data-sort="matches" data-i18n="matches">Matches</button></th>
+              </tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <noscript><p data-i18n="noscript">Enable JavaScript to load statistics.</p></noscript>
+    </section>
+    <details id="method">
+      <summary data-i18n="method">How are these stats calculated?</summary>
+      <p data-i18n="methodText">This table uses standard-mode ranked matches in the Deadlock API sample. The rank filter uses the teams’ average rank. Win rate is the share of games a hero won. Pick share is the hero’s share of all recorded hero picks in the sample. Searching by name keeps the same denominator. Matches counts appearances for each hero.</p>
+    </details>
+  </main>
+<footer class="shell"><span data-i18n="independent">Soulslock · An independent Deadlock site</span><a href="https://api.deadlock-api.com/docs/" data-i18n="source">Data source · Deadlock API</a></footer>
+  <aside class="cookie-notice" id="cookie-notice" aria-labelledby="cookie-title" hidden>
+    <div><h2 id="cookie-title" data-i18n="cookieTitle">Cookies</h2><p data-i18n="cookieText">Soulslock uses cookies to remember your language and keep you signed in to Steam.</p></div>
+    <button class="primary" type="button" id="cookie-acknowledge" data-i18n="cookieOkay">Got it</button>
+  </aside>
+</body>
+</html>

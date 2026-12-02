@@ -37,12 +37,17 @@ test('binds Steam assertion to the browser and verifies it with Steam before set
   const origin = 'https://soulslock.example';
   const env = { APP_ORIGIN: origin, SESSION_SECRET: '10'.repeat(32) };
   const start = await steamRoute(new Request(`${origin}/auth/steam`), env);
-  const steam = new URL(start.headers.get('location'));
+  const continuation = start.headers.get('location');
+  assert.equal(continuation, `${origin}/auth/steam/continue`);
   const cookie = start.headers.getSetCookie()[0].split(';')[0];
+  const noCookie = await steamRoute(new Request(continuation), env);
+  assert.equal(noCookie.headers.get('location'), `${origin}/?steam=expired`);
+  const next = await steamRoute(new Request(continuation, { headers: { cookie } }), env);
+  const steam = new URL(next.headers.get('location'));
   const callback = new URL(steam.searchParams.get('openid.return_to'));
   callback.searchParams.set('openid.return_to', callback.href);
   const claimed = 'https://steamcommunity.com/openid/id/76561197960265770';
-  const nonce = new Date().toISOString().replace(/\.\d+Z$/, 'Z') + 'nonce';
+  const nonce = new Date().toISOString() + 'nonce';
   const endpoint = 'https://steamcommunity.com/openid/login';
   const values = {
     'openid.ns': 'http://specs.openid.net/auth/2.0',
@@ -62,7 +67,7 @@ test('binds Steam assertion to the browser and verifies it with Steam before set
     return new Response('ns:http://specs.openid.net/auth/2.0\nis_valid:true\n');
   });
   const forged = await steamRoute(new Request(callback), env);
-  assert.equal(forged.headers.get('location'), `${origin}/?steam=failed`);
+  assert.equal(forged.headers.get('location'), `${origin}/?steam=expired`);
   assert.equal(verify.mock.callCount(), 0);
 
   const signedIn = await steamRoute(new Request(callback, { headers: { cookie } }), env);
@@ -78,4 +83,7 @@ test('binds Steam assertion to the browser and verifies it with Steam before set
   const logout = await steamRoute(new Request(`${origin}/auth/logout`, { method: 'POST', headers: { origin } }), env);
   assert.equal(logout.status, 204);
   assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
+  verify.mock.mockImplementation(async () => new Response(null, { status: 403 }));
+  const upstreamError = await steamRoute(new Request(callback, { headers: { cookie } }), env);
+  assert.equal(upstreamError.headers.get('location'), `${origin}/?steam=unavailable`);
 });

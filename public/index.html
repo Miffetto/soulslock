@@ -1,90 +1,62 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12171b">
-  <meta name="description" content="Найдите игрока Deadlock по ID или ссылке Steam. Смотрите историю матчей, ранг и статистику по героям.">
-  <title>Soulslock — статистика Deadlock</title>
+  <meta name="description" content="Find a Deadlock player by account ID or Steam profile link, and view match history and stats.">
+  <title>Find a player · Soulslock</title>
   <link rel="preconnect" href="https://api.deadlock-api.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;family=Literata:opsz,wght@7..72,600..750&amp;display=swap">
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
   <script type="module" src="./players.mjs"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="wordmark" href="./" aria-label="Soulslock, главная"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
-      <nav aria-label="Основная навигация"><a href="#player-search">Игроки</a><a href="#heroes">Герои</a><a id="steam-login" href="./auth/steam" hidden>Войти через Steam</a><button type="button" id="steam-logout" hidden>Выйти</button></nav>
+      <a class="wordmark" href="./" aria-label="Soulslock home" data-label="home"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
+      <nav aria-label="Main navigation" data-label="navigation">
+        <a href="./" data-i18n="players" aria-current="page">Players</a>
+        <a href="./heroes.html" data-i18n="heroes">Heroes</a>
+        <a id="steam-login" href="./auth/steam" target="_top" data-i18n="steamLogin" hidden>Sign in with Steam</a>
+        <button type="button" id="steam-logout" data-i18n="steamLogout" hidden>Sign out</button>
+        <label class="language" for="site-language"><span class="sr-only" data-i18n="language">Language</span><select id="site-language"><option value="en">EN</option><option value="ru">RU</option></select></label>
+      </nav>
     </div>
   </header>
   <main class="shell">
     <section class="intro" aria-labelledby="title">
       <div class="art" aria-hidden="true"></div>
       <div class="intro-inner">
-        <p class="eyebrow">СТАТИСТИКА DEADLOCK</p>
-        <h1 id="title">Найти игрока</h1>
+        <p class="eyebrow" data-i18n="gameStats">DEADLOCK STATISTICS</p>
+        <h1 id="title" data-i18n="findPlayer">Find a player</h1>
         <form id="player-search" class="player-search" role="search">
-          <label for="player-query">Deadlock ID или ссылка Steam</label>
-          <div class="player-input"><input id="player-query" type="search" maxlength="200" required placeholder="ID игрока или steamcommunity.com/id/…"><button class="primary" type="submit">Найти</button></div>
+          <label for="player-query" data-i18n="playerQuery">Deadlock ID or Steam profile link</label>
+          <div class="player-input"><input id="player-query" type="search" maxlength="200" required placeholder="Account ID or steamcommunity.com/id/…" data-placeholder="playerPlaceholder"><button class="primary" type="submit" data-i18n="searchButton">Search</button></div>
         </form>
         <p id="player-status" role="status"></p>
       </div>
     </section>
     <section id="player-profile" class="dashboard profile" aria-labelledby="profile-name" hidden>
-      <header class="profile-heading"><div><p class="eyebrow">ПРОФИЛЬ ИГРОКА</p><h2 id="profile-name"></h2><p id="profile-account"></p></div><a id="profile-steam">Открыть Steam</a></header>
+      <header class="profile-heading"><div><p class="eyebrow" data-i18n="playerProfile">PLAYER PROFILE</p><h2 id="profile-name"></h2><p id="profile-account"></p></div><a id="profile-steam" data-i18n="openSteam">View Steam profile</a></header>
       <dl id="profile-summary" class="profile-summary"></dl>
-      <p class="profile-note">Показатели рассчитаны по доступной истории Deadlock API. Ранг взят из последней записи с рейтинговой эмблемой.</p>
+      <p class="profile-note" data-i18n="profileNote">Stats use the available Deadlock API match history. Rank comes from the latest match with a reported rank badge.</p>
       <section id="profile-breakdown" hidden>
-        <h3>Герои в выборке</h3><div id="player-heroes" class="profile-heroes"></div>
-        <h3>Последние матчи</h3>
-        <div class="table-wrap"><table aria-label="Последние матчи игрока">
-          <thead><tr><th scope="col">Матч</th><th scope="col">Дата</th><th scope="col">Герой</th><th scope="col">Исход</th><th scope="col">K / D / A</th></tr></thead>
+        <h3 data-i18n="playerHeroes">Most played heroes</h3><div id="player-heroes" class="profile-heroes"></div>
+        <h3 data-i18n="recentMatches">Recent matches</h3>
+        <div class="table-wrap"><table aria-label="Recent player matches" data-label="matchTable">
+          <thead><tr><th scope="col" data-i18n="match">Match</th><th scope="col" data-i18n="date">Date</th><th scope="col" data-i18n="hero">Hero</th><th scope="col" data-i18n="outcome">Result</th><th scope="col">K / D / A</th></tr></thead>
           <tbody id="player-matches"></tbody>
         </table></div>
       </section>
     </section>
-    <section id="heroes" aria-labelledby="hero-heading">
-      <div class="section-heading">
-        <div><p class="eyebrow">РЕЙТИНГОВЫЕ МАТЧИ</p><h2 id="hero-heading">Статистика героев</h2></div>
-        <p id="status" role="status">Загружаем данные…</p>
-      </div>
-      <div class="dashboard">
-        <div class="controls">
-          <label class="search">Поиск героя<input id="search" type="search" maxlength="80" placeholder="Например, Haze"></label>
-          <label>Период<select id="period"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option></select></label>
-          <label>Средний ранг<select id="rank"><option value="0">Все ранги</option><option value="1">Initiate</option><option value="2">Seeker</option><option value="3">Acolyte</option><option value="4">Sentinel</option><option value="5">Mystic</option><option value="6">Ritualist</option><option value="7">Emissary</option><option value="8">Oracle</option><option value="9">Phantom</option><option value="10">Ascendant</option><option value="11">Eternus</option></select></label>
-        </div>
-        <section class="comparison" aria-labelledby="compare-heading">
-          <h3 id="compare-heading">Сравнение героев</h3>
-          <div class="compare-controls">
-            <label>Первый герой<select id="first" disabled><option value="">Выбрать героя</option></select></label>
-            <label>Второй герой<select id="second" disabled><option value="">Выбрать героя</option></select></label>
-          </div>
-          <div id="comparison" aria-live="polite"></div>
-        </section>
-        <div id="results" class="results" aria-busy="true">
-          <div id="notice" class="notice" hidden><p id="notice-text"></p><button id="retry" type="button" hidden>Повторить запрос</button></div>
-          <div class="table-wrap">
-            <table aria-label="Статистика героев">
-              <thead><tr>
-                <th scope="col" data-column="name"><button type="button" data-sort="name">Герой</button></th>
-                <th scope="col" data-column="winRate" aria-sort="descending"><button type="button" data-sort="winRate">Винрейт</button></th>
-                <th scope="col" data-column="pickShare"><button type="button" data-sort="pickShare">Доля пиков</button></th>
-                <th scope="col" data-column="matches"><button type="button" data-sort="matches">Матчи</button></th>
-              </tr></thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <noscript><p>Для загрузки статистики включите JavaScript.</p></noscript>
-    </section>
-    <details id="method">
-      <summary>Как считаются показатели</summary>
-      <p>Учитываются рейтинговые матчи стандартного режима из выборки Deadlock API. Ранг определяет средний ранг команд. Винрейт — доля побед героя. Доля пиков — доля героя среди всех выборов героев, доступных в этой выборке. Поиск по имени не меняет знаменатель. В столбце «Матчи» указано, сколько раз герой сыграл.</p>
-    </details>
   </main>
-  <footer class="shell"><span>Soulslock · независимый проект о Deadlock</span><a href="https://api.deadlock-api.com/docs/">Источник данных · Deadlock API</a></footer>
+<footer class="shell"><span data-i18n="independent">Soulslock · An independent Deadlock site</span><a href="https://api.deadlock-api.com/docs/" data-i18n="source">Data source · Deadlock API</a></footer>
+  <aside class="cookie-notice" id="cookie-notice" aria-labelledby="cookie-title" hidden>
+    <div><h2 id="cookie-title" data-i18n="cookieTitle">Cookies</h2><p data-i18n="cookieText">Soulslock uses cookies to remember your language and keep you signed in to Steam.</p></div>
+    <button class="primary" type="button" id="cookie-acknowledge" data-i18n="cookieOkay">Got it</button>
+  </aside>
 </body>
 </html>
