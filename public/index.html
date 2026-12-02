@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12171b">
+  <meta name="theme-color" content="#101015">
   <meta name="description" content="Find a Deadlock player by account ID or Steam profile link, and view match history and stats.">
   <title>Find a player · Soulslock</title>
   <link rel="preconnect" href="https://api.deadlock-api.com">
@@ -11,19 +11,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..800&amp;family=Literata:opsz,wght@7..72,600..750&amp;display=swap">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="preload" href="./manhattan-noir.webp" as="image" type="image/webp">
   <script type="module" src="./players.mjs"></script>
 </head>
-<body>
+<body class="home">
   <header class="site-header">
     <div class="shell header-inner">
       <a class="wordmark" href="./" aria-label="Soulslock home" data-label="home"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
-      <nav aria-label="Main navigation" data-label="navigation">
+      <nav class="navigation" aria-label="Main navigation" data-label="navigation">
         <a href="./" data-i18n="players" aria-current="page">Players</a>
         <a href="./heroes.html" data-i18n="heroes">Heroes</a>
+      </nav>
+      <div class="header-actions">
         <a id="steam-login" href="./auth/steam" target="_top" data-i18n="steamLogin" hidden>Sign in with Steam</a>
         <button type="button" id="steam-logout" data-i18n="steamLogout" hidden>Sign out</button>
         <label class="language" for="site-language"><span class="sr-only" data-i18n="language">Language</span><select id="site-language"><option value="en">EN</option><option value="ru">RU</option></select></label>
-      </nav>
+      </div>
     </div>
   </header>
   <main class="shell">
@@ -53,7 +56,7 @@
       </section>
     </section>
   </main>
-<footer class="shell"><span data-i18n="independent">Soulslock · An independent Deadlock site</span><a href="https://api.deadlock-api.com/docs/" data-i18n="source">Data source · Deadlock API</a></footer>
+  <footer class="shell"><span data-i18n="independent">Soulslock · An independent Deadlock site</span><a href="https://api.deadlock-api.com/docs/" data-i18n="source">Data source · Deadlock API</a></footer>
   <aside class="cookie-notice" id="cookie-notice" aria-labelledby="cookie-title" hidden>
     <div><h2 id="cookie-title" data-i18n="cookieTitle">Cookies</h2><p data-i18n="cookieText">Soulslock uses cookies to remember your language and keep you signed in to Steam.</p></div>
     <button class="primary" type="button" id="cookie-acknowledge" data-i18n="cookieOkay">Got it</button>

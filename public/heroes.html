@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12171b">
+  <meta name="theme-color" content="#101015">
   <meta name="description" content="Compare Deadlock heroes by rank and time period.">
   <title>Hero statistics · Soulslock</title>
   <link rel="preconnect" href="https://api.deadlock-api.com">
@@ -17,13 +17,15 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="wordmark" href="./" aria-label="Soulslock home" data-label="home"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
-      <nav aria-label="Main navigation" data-label="navigation">
+      <nav class="navigation" aria-label="Main navigation" data-label="navigation">
         <a href="./" data-i18n="players">Players</a>
         <a href="./heroes.html" data-i18n="heroes" aria-current="page">Heroes</a>
+      </nav>
+      <div class="header-actions">
         <a id="steam-login" href="./auth/steam" target="_top" data-i18n="steamLogin" hidden>Sign in with Steam</a>
         <button type="button" id="steam-logout" data-i18n="steamLogout" hidden>Sign out</button>
         <label class="language" for="site-language"><span class="sr-only" data-i18n="language">Language</span><select id="site-language"><option value="en">EN</option><option value="ru">RU</option></select></label>
-      </nav>
+      </div>
     </div>
   </header>
   <main class="shell heroes-page">

@@ -17,6 +17,7 @@ const files = new Map([
   ['/player-id.mjs', ['player-id.mjs', 'text/javascript']],
   ['/i18n.mjs', ['i18n.mjs', 'text/javascript']],
   ['/site.mjs', ['site.mjs', 'text/javascript']],
+  ['/manhattan-noir.webp', ['manhattan-noir.webp', 'image/webp']],
 ]);
 const publicRoot = new URL('../public/', import.meta.url);
 const server = createServer(async (request, response) => {
@@ -53,7 +54,7 @@ const server = createServer(async (request, response) => {
   try {
     const body = await readFile(new URL(file[0], publicRoot));
     response.writeHead(200, {
-      'Content-Type': `${file[1]}; charset=utf-8`,
+      'Content-Type': file[1].startsWith('text/') ? `${file[1]}; charset=utf-8` : file[1],
       'Content-Length': body.length,
       'X-Content-Type-Options': 'nosniff',
     });
