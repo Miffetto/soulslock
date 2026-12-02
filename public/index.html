@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12171b">
+  <meta name="description" content="Статистика героев Deadlock по рангу и периоду. Сравнивайте винрейт, долю пиков и объём выборки.">
+  <title>Soulslock — статистика Deadlock</title>
+  <link rel="preconnect" href="https://api.deadlock-api.com">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="./" aria-label="Soulslock, главная"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
+      <nav aria-label="Основная навигация"><a href="#heroes">Герои</a><a href="#method">Методика</a></nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div class="art" aria-hidden="true"></div>
+      <div class="intro-inner">
+        <p class="eyebrow">СТАТИСТИКА DEADLOCK</p>
+        <h1 id="title">Мета героев</h1>
+        <p>Посмотри, кто чаще побеждает в рейтинге, и сравни героев на своём ранге.</p>
+        <a class="primary" href="#heroes">Смотреть статистику</a>
+      </div>
+    </section>
+    <section id="heroes" aria-labelledby="hero-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">РЕЙТИНГОВЫЕ МАТЧИ</p><h2 id="hero-heading">Статистика героев</h2></div>
+        <p id="status" role="status">Загружаем данные…</p>
+      </div>
+      <div class="dashboard">
+        <div class="controls">
+          <label class="search">Поиск героя<input id="search" type="search" maxlength="80" placeholder="Например, Haze"></label>
+          <label>Период<select id="period"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option></select></label>
+          <label>Средний ранг<select id="rank"><option value="0">Все ранги</option><option value="1">Initiate</option><option value="2">Seeker</option><option value="3">Acolyte</option><option value="4">Sentinel</option><option value="5">Mystic</option><option value="6">Ritualist</option><option value="7">Emissary</option><option value="8">Oracle</option><option value="9">Phantom</option><option value="10">Ascendant</option><option value="11">Eternus</option></select></label>
+        </div>
+        <section class="comparison" aria-labelledby="compare-heading">
+          <h3 id="compare-heading">Сравнение героев</h3>
+          <div class="compare-controls">
+            <label>Первый герой<select id="first" disabled><option value="">Выбрать героя</option></select></label>
+            <label>Второй герой<select id="second" disabled><option value="">Выбрать героя</option></select></label>
+          </div>
+          <div id="comparison" aria-live="polite"></div>
+        </section>
+        <div id="results" class="results" aria-busy="true">
+          <div id="notice" class="notice" hidden><p id="notice-text"></p><button id="retry" type="button" hidden>Повторить запрос</button></div>
+          <div class="table-wrap">
+            <table aria-label="Статистика героев">
+              <thead><tr>
+                <th scope="col" data-column="name"><button type="button" data-sort="name">Герой</button></th>
+                <th scope="col" data-column="winRate" aria-sort="descending"><button type="button" data-sort="winRate">Винрейт</button></th>
+                <th scope="col" data-column="pickShare"><button type="button" data-sort="pickShare">Доля пиков</button></th>
+                <th scope="col" data-column="matches"><button type="button" data-sort="matches">Матчи</button></th>
+              </tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <noscript><p>Для загрузки статистики включите JavaScript.</p></noscript>
+    </section>
+    <details id="method">
+      <summary>Как считаются показатели</summary>
+      <p>Учитываются рейтинговые матчи стандартного режима из выборки Deadlock API. Ранг определяет средний ранг команд. Винрейт — доля побед героя. Доля пиков — доля героя среди всех выборов героев, доступных в этой выборке. Поиск по имени не меняет знаменатель. В столбце «Матчи» указано, сколько раз герой сыграл.</p>
+    </details>
+  </main>
+  <footer class="shell"><span>Soulslock · независимый проект о Deadlock</span><a href="https://api.deadlock-api.com/docs/">Источник данных · Deadlock API</a></footer>
+</body>
+</html>
