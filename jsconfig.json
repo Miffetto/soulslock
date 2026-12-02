@@ -7,5 +7,5 @@
     "noEmit": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["public/**/*.mjs"]
+  "include": ["public/**/*.mjs", "server/steam.mjs"]
 }

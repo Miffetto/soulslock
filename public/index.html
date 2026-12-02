@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12171b">
-  <meta name="description" content="Статистика героев Deadlock по рангу и периоду. Сравнивайте винрейт, долю пиков и объём выборки.">
+  <meta name="description" content="Найдите игрока Deadlock по ID или ссылке Steam. Смотрите историю матчей, ранг и статистику по героям.">
   <title>Soulslock — статистика Deadlock</title>
   <link rel="preconnect" href="https://api.deadlock-api.com">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./players.mjs"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="wordmark" href="./" aria-label="Soulslock, главная"><span class="mark" aria-hidden="true">✦</span> SOULS<span>LOCK</span></a>
-      <nav aria-label="Основная навигация"><a href="#heroes">Герои</a><a href="#method">Методика</a></nav>
+      <nav aria-label="Основная навигация"><a href="#player-search">Игроки</a><a href="#heroes">Герои</a><a id="steam-login" href="./auth/steam" hidden>Войти через Steam</a><button type="button" id="steam-logout" hidden>Выйти</button></nav>
     </div>
   </header>
   <main class="shell">
@@ -22,10 +23,26 @@
       <div class="art" aria-hidden="true"></div>
       <div class="intro-inner">
         <p class="eyebrow">СТАТИСТИКА DEADLOCK</p>
-        <h1 id="title">Мета героев</h1>
-        <p>Посмотри, кто чаще побеждает в рейтинге, и сравни героев на своём ранге.</p>
-        <a class="primary" href="#heroes">Смотреть статистику</a>
+        <h1 id="title">Найти игрока</h1>
+        <form id="player-search" class="player-search" role="search">
+          <label for="player-query">Deadlock ID или ссылка Steam</label>
+          <div class="player-input"><input id="player-query" type="search" maxlength="200" required placeholder="ID игрока или steamcommunity.com/id/…"><button class="primary" type="submit">Найти</button></div>
+        </form>
+        <p id="player-status" role="status"></p>
       </div>
+    </section>
+    <section id="player-profile" class="dashboard profile" aria-labelledby="profile-name" hidden>
+      <header class="profile-heading"><div><p class="eyebrow">ПРОФИЛЬ ИГРОКА</p><h2 id="profile-name"></h2><p id="profile-account"></p></div><a id="profile-steam">Открыть Steam</a></header>
+      <dl id="profile-summary" class="profile-summary"></dl>
+      <p class="profile-note">Показатели рассчитаны по доступной истории Deadlock API. Ранг взят из последней записи с рейтинговой эмблемой.</p>
+      <section id="profile-breakdown" hidden>
+        <h3>Герои в выборке</h3><div id="player-heroes" class="profile-heroes"></div>
+        <h3>Последние матчи</h3>
+        <div class="table-wrap"><table aria-label="Последние матчи игрока">
+          <thead><tr><th scope="col">Матч</th><th scope="col">Дата</th><th scope="col">Герой</th><th scope="col">Исход</th><th scope="col">K / D / A</th></tr></thead>
+          <tbody id="player-matches"></tbody>
+        </table></div>
+      </section>
     </section>
     <section id="heroes" aria-labelledby="hero-heading">
       <div class="section-heading">

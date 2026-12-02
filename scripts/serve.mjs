@@ -1,7 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { steamRoute } from '../server/steam.mjs';
 
 const port = Number(process.env.PORT ?? 4173);
+const local = `http://127.0.0.1:${port}`;
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
@@ -9,9 +11,33 @@ const files = new Map([
   ['/app.mjs', ['app.mjs', 'text/javascript']],
   ['/data.mjs', ['data.mjs', 'text/javascript']],
   ['/view.mjs', ['view.mjs', 'text/javascript']],
+  ['/players.mjs', ['players.mjs', 'text/javascript']],
+  ['/player-data.mjs', ['player-data.mjs', 'text/javascript']],
+  ['/player-id.mjs', ['player-id.mjs', 'text/javascript']],
 ]);
 const publicRoot = new URL('../public/', import.meta.url);
 const server = createServer(async (request, response) => {
+  try {
+    const url = new URL(local);
+    const [path, ...search] = (request.url ?? '/').split('?');
+    url.pathname = path;
+    url.search = search.join('?');
+    const route = await steamRoute(new Request(url, { method: request.method, headers: request.headers }), {
+      APP_ORIGIN: process.env.APP_ORIGIN ?? local,
+      SESSION_SECRET: process.env.SESSION_SECRET,
+    });
+    if (route) {
+      const headers = Object.fromEntries(route.headers);
+      if (route.headers.has('Set-Cookie')) headers['set-cookie'] = route.headers.getSetCookie();
+      response.writeHead(route.status, headers);
+      response.end(route.body ? Buffer.from(await route.arrayBuffer()) : undefined);
+      return;
+    }
+  } catch (error) {
+    console.error(error);
+    response.writeHead(500).end();
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
